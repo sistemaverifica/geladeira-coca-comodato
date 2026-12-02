@@ -54,6 +54,15 @@ function sendFile(res, filePath) {
   }
 }
 
+function getBody(req) {
+  return new Promise((resolve, reject) => {
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => resolve(body));
+    req.on('error', reject);
+  });
+}
+
 module.exports = async (req, res) => {
   const url = req.url;
   const method = req.method;
@@ -66,16 +75,19 @@ module.exports = async (req, res) => {
 
   // API: login
   if (url === '/api/auth/login' && method === 'POST') {
-    let body = '';
-    for await (const chunk of req.body) body += chunk;
-    const data = JSON.parse(body || '{}');
-    const { usuario, senha } = data;
-    const d = readDb();
-    const row = d.admin.find(a => a.usuario === usuario);
-    if (!row) return res.status(401).json({ error: 'Usuário não encontrado' });
-    if (!bcrypt.compareSync(senha, row.senha)) return res.status(401).json({ error: 'Senha incorreta' });
-    const token = jwt.sign({ id: row.id, usuario: row.usuario }, JWT_SECRET, { expiresIn: '7d' });
-    return res.status(200).json({ token, usuario: row.usuario });
+    try {
+      const body = await getBody(req);
+      const data = JSON.parse(body || '{}');
+      const { usuario, senha } = data;
+      const d = readDb();
+      const row = d.admin.find(a => a.usuario === usuario);
+      if (!row) return res.status(401).json({ error: 'Usuário não encontrado' });
+      if (!bcrypt.compareSync(senha, row.senha)) return res.status(401).json({ error: 'Senha incorreta' });
+      const token = jwt.sign({ id: row.id, usuario: row.usuario }, JWT_SECRET, { expiresIn: '7d' });
+      return res.status(200).json({ token, usuario: row.usuario });
+    } catch (e) {
+      return res.status(500).json({ error: e.message });
+    }
   }
 
   // API: geladeiras públicas
@@ -97,33 +109,39 @@ module.exports = async (req, res) => {
       return res.status(200).json(d.geladeiras.sort((a, b) => b.id - a.id));
     }
     if (method === 'POST') {
-      let body = '';
-      for await (const chunk of req.body) body += chunk;
-      const data = JSON.parse(body || '{}');
-      if (!data.nome) return res.status(400).json({ error: 'Nome é obrigatório' });
-      const nova = {
-        id: Date.now(), nome: data.nome, descricao: data.descricao || '',
-        preco: data.preco || '', whatsapp: data.whatsapp || '',
-        imagem: data.imagem || '', ativo: data.ativo !== undefined ? data.ativo : 1,
-        criado_em: new Date().toISOString()
-      };
-      d.geladeiras.push(nova);
-      writeDb(d);
-      return res.status(200).json(nova);
+      try {
+        const body = await getBody(req);
+        const data = JSON.parse(body || '{}');
+        if (!data.nome) return res.status(400).json({ error: 'Nome é obrigatório' });
+        const nova = {
+          id: Date.now(), nome: data.nome, descricao: data.descricao || '',
+          preco: data.preco || '', whatsapp: data.whatsapp || '',
+          imagem: data.imagem || '', ativo: data.ativo !== undefined ? data.ativo : 1,
+          criado_em: new Date().toISOString()
+        };
+        d.geladeiras.push(nova);
+        writeDb(d);
+        return res.status(200).json(nova);
+      } catch (e) {
+        return res.status(500).json({ error: e.message });
+      }
     }
     if (method === 'PUT') {
-      let body = '';
-      for await (const chunk of req.body) body += chunk;
-      const data = JSON.parse(body || '{}');
-      const id = Number(data.id || req.query.id);
-      const idx = d.geladeiras.findIndex(g => g.id === id);
-      if (idx === -1) return res.status(404).json({ error: 'Não encontrada' });
-      d.geladeiras[idx] = { ...d.geladeiras[idx], ...data };
-      writeDb(d);
-      return res.status(200).json(d.geladeiras[idx]);
+      try {
+        const body = await getBody(req);
+        const data = JSON.parse(body || '{}');
+        const id = Number(data.id || req.query.id);
+        const idx = d.geladeiras.findIndex(g => g.id === id);
+        if (idx === -1) return res.status(404).json({ error: 'Não encontrada' });
+        d.geladeiras[idx] = { ...d.geladeiras[idx], ...data };
+        writeDb(d);
+        return res.status(200).json(d.geladeiras[idx]);
+      } catch (e) {
+        return res.status(500).json({ error: e.message });
+      }
     }
     if (method === 'DELETE') {
-      const id = Number(req.query.id || data.id);
+      const id = Number(req.query.id);
       const idx = d.geladeiras.findIndex(g => g.id === id);
       if (idx === -1) return res.status(404).json({ error: 'Não encontrada' });
       d.geladeiras.splice(idx, 1);
