@@ -494,6 +494,12 @@
         const target = document.querySelector(targetId); if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       });
     });
+
+    // Aplicar número do WhatsApp salvo em todos os links
+    const numeroSalvo = localStorage.getItem('whatsapp_numero') || '5555933008395';
+    document.querySelectorAll('a[href*="wa.me"]').forEach(link => {
+      link.href = link.href.replace(/wa\.me\/\d+/, 'wa.me/' + numeroSalvo);
+    });
   </script>
 </body>
 </html>
