@@ -123,9 +123,11 @@ if (!fs.existsSync(path.join(__dirname, 'public/uploads'))) {
   fs.mkdirSync(path.join(__dirname, 'public/uploads'), { recursive: true });
 }
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Servidor rodando na porta ${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Servidor rodando na porta ${PORT}`);
+  });
+}
 
 module.exports = app;
 
