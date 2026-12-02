@@ -5,6 +5,9 @@
   "devCommand": "node server.js",
   "installCommand": "npm install",
   "routes": [
+    { "src": "/api/auth/login", "methods": ["POST", "OPTIONS"], "dest": "/api/auth/login.js" },
+    { "src": "/api/geladeiras", "methods": ["GET", "OPTIONS"], "dest": "/api/geladeiras.js" },
+    { "src": "/api/admin/geladeiras", "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"], "dest": "/api/admin/geladeiras.js" },
     { "src": "/admin", "dest": "/admin.html" },
     { "src": "/assets_cocacola_logo.png", "headers": { "cache-control": "public, max-age=31536000, immutable" } },
     { "src": "/geladeira-hero.jpg", "headers": { "cache-control": "public, max-age=31536000, immutable" } },
