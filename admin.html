@@ -9,162 +9,310 @@
   <style>
     :root {
       --coca-red: #F40009;
-      --coca-red-dark: #D90000;
+      --coca-red-dark: #B30000;
+      --coca-red-glow: rgba(244, 0, 9, 0.45);
       --bg: #0a0a0f;
       --card: #121219;
       --text: #ffffff;
       --gray: #6C757D;
-      --radius: 16px;
+      --radius: 20px;
+      --shadow: 0 20px 40px rgba(0,0,0,0.45);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; overflow-x: hidden; }
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
+      line-height: 1.6;
     }
-    .container { max-width: 480px; margin: 0 auto; padding: 40px 20px; }
+    .container { max-width: 520px; margin: 0 auto; padding: 0 20px; }
+
+    /* Header */
+    header { display: flex; align-items: center; gap: 10px; margin-bottom: 40px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.3rem; color: var(--text); }
+    .brand img { width: 38px; height: auto; filter: drop-shadow(0 0 12px var(--coca-red-glow)); }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: var(--radius);
+      padding: 0;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+    .card-body { padding: 32px 28px; }
+
+    /* Login */
     .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
-    header { display: flex; align-items: center; gap: 10px; margin-bottom: 32px; }
-    .brand img { width: 34px; height: auto; filter: drop-shadow(0 0 12px rgba(244,0,9,0.4)); }
-    .brand span { font-weight: 900; font-size: 1.25rem; letter-spacing: -0.5px; }
-    .card { background: var(--card); border: 1px solid rgba(255,255,255,0.06); border-radius: var(--radius); padding: 32px 28px; box-shadow: 0 20px 40px rgba(0,0,0,0.45); }
-    .card h2 { font-size: 1.25rem; font-weight: 900; margin-bottom: 24px; color: var(--text); }
+    .login-card { max-width: 420px; width: 100%; }
+    .login-card h2 { font-size: 1.5rem; font-weight: 900; margin-bottom: 8px; color: var(--text); }
+    .login-card p { color: var(--gray); font-size: 0.9rem; margin-bottom: 24px; }
+
     .form-group { margin-bottom: 20px; }
-    .form-group label { display: block; font-size: 0.85rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--gray); margin-bottom: 8px; }
-    .form-group input { width: 100%; padding: 14px; background: #0a0a0f; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; color: var(--text); font-family: inherit; font-size: 1rem; }
+    .form-group label {
+      display: block; font-size: 0.8rem; font-weight: 800; letter-spacing: 1px;
+      text-transform: uppercase; color: var(--gray); margin-bottom: 8px;
+    }
+    .form-group input {
+      width: 100%; padding: 14px 16px; background: #0a0a0f;
+      border: 1px solid rgba(255,255,255,0.08); border-radius: 10px;
+      color: var(--text); font-family: inherit; font-size: 1rem;
+    }
     .form-group input:focus { outline: none; border-color: var(--coca-red); }
-    .btn { width: 100%; padding: 14px; border-radius: 10px; border: none; font-family: inherit; font-weight: 900; font-size: 1rem; cursor: pointer; transition: 0.3s; }
+
+    .btn {
+      width: 100%; padding: 14px; border-radius: 10px; border: none;
+      font-family: inherit; font-weight: 900; font-size: 1rem; cursor: pointer;
+      transition: all 0.3s ease; display: inline-flex; align-items: center;
+      justify-content: center; gap: 8px;
+    }
     .btn-primary { background: var(--coca-red); color: #fff; box-shadow: 0 0 25px rgba(244,0,9,0.35); }
-    .btn-primary:hover { background: var(--coca-red-dark); transform: translateY(-1px); }
-    .btn-secondary { background: transparent; color: var(--gray); border: 1px solid rgba(255,255,255,0.08); margin-top: 10px; }
+    .btn-primary:hover { background: var(--coca-red-dark); transform: translateY(-1px); box-shadow: 0 0 35px rgba(244,0,9,0.55); }
+    .btn-secondary { background: transparent; color: var(--text); border: 1px solid rgba(255,255,255,0.08); margin-top: 12px; }
     .btn-secondary:hover { background: rgba(255,255,255,0.05); }
-    .current { margin-bottom: 24px; padding: 16px; background: #0a0a0f; border-radius: 10px; border: 1px solid rgba(244,0,9,0.2); }
-    .current strong { color: var(--coca-red); }
-    .hint { margin-top: 16px; font-size: 0.85rem; color: var(--gray); }
-    .success { margin-top: 12px; padding: 12px; background: rgba(0,255,136,0.1); border: 1px solid rgba(0,255,136,0.3); border-radius: 8px; color: #00ff88; font-size: 0.9rem; font-weight: 700; display: none; }
-    .error { margin-top: 12px; padding: 12px; background: rgba(255,59,59,0.1); border: 1px solid rgba(255,59,59,0.3); border-radius: 8px; color: #ff7676; font-size: 0.9rem; font-weight: 700; display: none; }
+    .btn-outline { background: transparent; color: var(--coca-red); border: 1px solid var(--coca-red); }
+    .btn-outline:hover { background: var(--coca-red); color: #fff; }
+    .btn-sm { padding: 10px 18px; font-size: 0.85rem; }
+
+    /* Número atual */
+    .numero-atual {
+      text-align: center; padding: 28px 20px;
+      background: linear-gradient(135deg, rgba(244,0,9,0.15), rgba(244,0,9,0.05));
+      border: 1px solid rgba(244,0,9,0.25);
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+    }
+    .numero-atual .label {
+      font-size: 0.8rem; font-weight: 900; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--coca-red); display: block; margin-bottom: 10px;
+    }
+    .numero-atual .valor {
+      font-size: 1.75rem; font-weight: 900; color: var(--text); letter-spacing: -0.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px;
+      padding: 12px 20px; border-radius: 10px;
+      color: #fff; font-weight: 800; font-size: 0.9rem;
+      display: none; z-index: 10000; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    .toast.success { background: var(--coca-red); color: #fff; }
+    .toast.error { background: #ef4444; color: #fff; }
+
+    /* Utilitários */
+    .hidden { display: none !important; }
+    .text-center { text-align: center; }
+    .muted { color: var(--gray); font-size: 0.85rem; }
   </style>
 </head>
 <body>
   <div class="container">
-    <!-- Login -->
+
+    <!-- LOGIN -->
     <div id="login-view">
-      <header>
-        <div class="brand">
-          <img src="assets_cocacola_logo.png" alt="Coca-Cola">
-          <span>Admin</span>
+      <div class="login-card card">
+        <div class="card-body">
+          <header>
+            <div class="brand">
+              <img src="assets_cocacola_logo.png" alt="Coca-Cola">
+              <span>Admin</span>
+            </div>
+          </header>
+          <h2>Acesso ao Painel</h2>
+          <p style="color: var(--gray); margin-bottom: 24px;">Informe a senha de administrador</p>
+          <div id="msg-erro" style="margin-bottom: 16px; padding: 10px 14px; background: rgba(255,59,59,0.1); border: 1px solid rgba(255,59,59,0.3); border-radius: 8px; color: #ff7676; font-size: 0.85rem; font-weight: 700; display: none;"></div>
+          <div class="form-group">
+            <label>Senha</label>
+            <input type="password" id="senha" placeholder="••••••••" autocomplete="current-password">
+          </div>
+          <button type="button" id="btn-login" class="btn btn-primary">Entrar no Painel</button>
         </div>
-      </header>
-      <div class="card">
-        <h2>Login</h2>
-        <p style="color: var(--gray); font-size: 0.9rem; margin-bottom: 24px;">Acesso restrito ao administrador</p>
-        <div id="msg-erro" class="error">Senha incorreta. Tente novamente.</div>
-        <div class="form-group">
-          <label>Senha</label>
-          <input type="password" id="senha" placeholder="Digite a senha" autocomplete="current-password">
-        </div>
-        <button type="button" id="btn-login" class="btn btn-primary">Entrar</button>
       </div>
     </div>
 
-    <!-- Painel admin -->
+    <!-- PAINEL ADMIN -->
     <div id="admin-view" style="display:none;">
       <header>
         <div class="brand">
           <img src="assets_cocacola_logo.png" alt="Coca-Cola">
           <span>Admin</span>
         </div>
-        <button type="button" id="btn-sair" class="btn btn-secondary" style="width:auto; padding: 8px 16px; font-size: 0.9rem;">Sair</button>
+        <button type="button" id="btn-sair" class="btn btn-secondary btn-sm">Sair</button>
       </header>
+
+      <!-- Card do número atual -->
       <div class="card">
-        <h2>Configurar WhatsApp</h2>
-        <p style="color: var(--gray); font-size: 0.9rem; margin-bottom: 24px;">Neste número seus clientes entrarão em contato quando clicarem em "Quero minha geladeira".</p>
-
-        <div class="current">
-          <strong>Número atual:</strong>
-          <div id="current-number" style="margin-top: 6px; color: var(--text);"></div>
-        </div>
-
-        <form id="form-whatsapp">
-          <div class="form-group">
-            <label>Número com DDD (apenas dígitos)</label>
-            <input type="tel" id="numero" placeholder="Ex: 5511999999999" maxlength="15" required>
+        <div class="card-body">
+          <div class="numero-atual">
+            <span class="label">Número do WhatsApp</span>
+            <div id="numero-exibicao" class="valor">Carregando…</div>
           </div>
-          <button type="submit" class="btn btn-primary">Salvar número</button>
-          <button type="button" class="btn btn-secondary" onclick="location.href='index.html'">Voltar ao site</button>
-        </form>
-        <div id="msg-sucesso" class="success">✓ Número salvo com sucesso!</div>
+        </div>
+      </div>
+
+      <!-- Card de edição/adicionar -->
+      <div class="card">
+        <div class="card-body">
+          <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 16px; color: var(--text);">
+            <span id="btn-texto">Adicionar Número</span>
+          </h3>
+          <form id="form-whatsapp">
+            <div class="form-group">
+              <label>Número com DDD (apenas dígitos)</label>
+              <input type="tel" id="numero" placeholder="Ex: 5511999999999" maxlength="15">
+            </div>
+            <button type="submit" id="btn-acao" class="btn btn-primary">Adicionar</button>
+            <button type="button" id="btn-editar" class="btn btn-outline" style="margin-top: 10px;">Editar Número</button>
+          </form>
+          <div id="msg-sucesso" class="success">✓ Número salvo com sucesso!</div>
+          <div id="msg-erro" style="margin-top: 12px; padding: 10px 14px; background: rgba(255,59,59,0.1); border: 1px solid rgba(255,59,59,0.3); border-radius: 8px; color: #ff7676; font-size: 0.85rem; font-weight: 700; display: none;"></div>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 20px;">
+        <a href="index.html" class="btn btn-secondary btn-sm" style="width:auto;">Voltar ao site</a>
       </div>
     </div>
+
   </div>
 
+  <div id="toast" class="toast"></div>
+
   <script>
-    const SENHA = 'admin123'; // senha do admin
+    const SENHA = 'admin123';
     const TOKEN_KEY = 'admin_token';
+
+    const loginView = document.getElementById('login-view');
+    const adminView = document.getElementById('admin-view');
+    const btnLogin = document.getElementById('btn-login');
+    const btnSair = document.getElementById('btn-sair');
+    const senhaInput = document.getElementById('senha');
+    const msgErro = document.getElementById('msg-erro');
+
+    const form = document.getElementById('form-whatsapp');
+    const numeroInput = document.getElementById('numero');
+    const numeroExibicao = document.getElementById('numero-exibicao');
+    const btnAcao = document.getElementById('btn-acao');
+    const btnTexto = document.getElementById('btn-texto');
+    const btnEditar = document.getElementById('btn-editar');
+    const sucesso = document.getElementById('msg-sucesso');
+    const erroForm = document.getElementById('msg-erro');
+
+    // Estado
+    let modoEdicao = false;
+
+    // Utilitários
+    function toast(msg, tipo = 'success') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast ' + tipo;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 2500);
+    }
 
     function estaLogado() {
       return localStorage.getItem(TOKEN_KEY) === '1';
     }
 
     function mostrarLogin() {
-      document.getElementById('login-view').style.display = 'block';
-      document.getElementById('admin-view').style.display = 'none';
+      loginView.style.display = 'block';
+      adminView.style.display = 'none';
     }
 
     function mostrarAdmin() {
-      document.getElementById('login-view').style.display = 'none';
-      document.getElementById('admin-view').style.display = 'block';
+      loginView.style.display = 'none';
+      adminView.style.display = 'block';
       carregarNumero();
     }
 
     function carregarNumero() {
-      const salvo = localStorage.getItem('whatsapp_numero') || '5555933008395';
-      document.getElementById('numero').value = salvo;
-      document.getElementById('current-number').textContent = salvo;
+      const salvo = localStorage.getItem('whatsapp_numero');
+      if (salvo) {
+        numeroExibicao.textContent = salvo;
+        numeroInput.value = salvo;
+        modoEdicao = true;
+        btnTexto.textContent = 'Editar Número';
+        btnAcao.textContent = 'Salvar';
+        btnEditar.style.display = 'inline-flex';
+      } else {
+        numeroExibicao.textContent = 'Não cadastrado';
+        numeroInput.value = '';
+        modoEdicao = false;
+        btnTexto.textContent = 'Adicionar Número';
+        btnAcao.textContent = 'Adicionar';
+        btnEditar.style.display = 'none';
+      }
     }
 
     // Login
-    document.getElementById('btn-login').addEventListener('click', () => {
-      const senha = document.getElementById('senha').value;
-      const erro = document.getElementById('msg-erro');
+    btnLogin.addEventListener('click', () => {
+      const senha = senhaInput.value;
       if (senha === SENHA) {
         localStorage.setItem(TOKEN_KEY, '1');
-        erro.style.display = 'none';
-        document.getElementById('senha').value = '';
+        msgErro.style.display = 'none';
+        senhaInput.value = '';
         mostrarAdmin();
       } else {
-        erro.style.display = 'block';
-        document.getElementById('senha').value = '';
-        document.getElementById('senha').focus();
+        msgErro.style.display = 'block';
+        senhaInput.value = '';
+        senhaInput.focus();
       }
     });
-
-    // Permitir Enter no login
-    document.getElementById('senha').addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') document.getElementById('btn-login').click();
-    });
+    senhaInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') btnLogin.click(); });
 
     // Sair
-    document.getElementById('btn-sair').addEventListener('click', () => {
+    btnSair.addEventListener('click', () => {
       localStorage.removeItem(TOKEN_KEY);
       mostrarLogin();
     });
 
-    // Salvar WhatsApp
-    const numeroInput = document.getElementById('numero');
-    const currentNumber = document.getElementById('current-number');
-    const sucesso = document.getElementById('msg-sucesso');
-    const form = document.getElementById('form-whatsapp');
+    // Botão Editar / Cancelar
+    btnEditar.addEventListener('click', () => {
+      if (modoEdicao) {
+        modoEdicao = false;
+        btnTexto.textContent = 'Adicionar Número';
+        btnAcao.textContent = 'Adicionar';
+        btnEditar.textContent = 'Editar Número';
+        numeroInput.value = '';
+        erroForm.style.display = 'none';
+        sucesso.style.display = 'none';
+      } else {
+        modoEdicao = true;
+        btnTexto.textContent = 'Editar Número';
+        btnAcao.textContent = 'Salvar';
+        btnEditar.textContent = 'Cancelar';
+        numeroInput.value = localStorage.getItem('whatsapp_numero') || '';
+        numeroInput.focus();
+      }
+    });
 
+    // Salvar número
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const valor = numeroInput.value.replace(/\D/g, '');
-      if (!valor) return;
+      if (!valor) {
+        erroForm.textContent = 'Informe um número válido.';
+        erroForm.style.display = 'block';
+        return;
+      }
       localStorage.setItem('whatsapp_numero', valor);
-      currentNumber.textContent = valor;
+      numeroExibicao.textContent = valor;
+      numeroInput.value = valor;
+      modoEdicao = false;
+      btnTexto.textContent = 'Adicionar Número';
+      btnAcao.textContent = 'Adicionar';
+      btnEditar.textContent = 'Editar Número';
+      btnEditar.style.display = 'inline-flex';
       sucesso.style.display = 'block';
+      erroForm.style.display = 'none';
       setTimeout(() => { sucesso.style.display = 'none'; }, 2000);
+      toast('Número salvo com sucesso!');
     });
 
     // Inicializar
