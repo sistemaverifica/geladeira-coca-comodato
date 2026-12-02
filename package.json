@@ -1,0 +1,9 @@
+{
+  "name": "geladeira-coca-comodato",
+  "version": "1.0.0",
+  "description": "Site institucional - Geladeira Coca-Cola em Comodato",
+  "private": true,
+  "scripts": {
+    "build": "node -e \"const fs=require('fs');const f='index.html';if(!fs.existsSync(f)){console.error('ERRO: index.html não encontrado');process.exit(1)}console.log('Build OK: site estático válido')\""
+  }
+}
