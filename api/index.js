@@ -1,2 +1,2 @@
-const server = require('../server.js');
-module.exports = server;
+const app = require('../server.js');
+module.exports = (req, res) => app(req, res);
