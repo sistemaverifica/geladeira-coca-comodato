@@ -1,0 +1,9 @@
+{
+  "routes": [
+    { "src": "/api/auth/login", "methods": ["POST", "OPTIONS"] },
+    { "src": "/api/geladeiras", "methods": ["GET", "OPTIONS"] },
+    { "src": "/api/admin/geladeiras(.*)", "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"] },
+    { "src": "/admin", "dest": "/admin.html" },
+    { "src": "/(.*)", "dest": "/index.html" }
+  ]
+}
