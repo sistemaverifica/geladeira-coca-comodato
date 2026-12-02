@@ -86,8 +86,74 @@
     .nav-toggle { display: none; flex-direction: column; gap: 5px; background: none; border: none; cursor: pointer; padding: 8px; }
     .nav-toggle span { display: block; width: 22px; height: 2px; background: var(--white); border-radius: 2px; transition: 0.3s; }
 
-    /* Hero */
-    .hero { position: relative; padding: 60px 0 50px; overflow: hidden; }
+    /* Menu mobile */
+    .nav-links {
+      position: fixed;
+      inset: 64px 0 0 0;
+      background: rgba(10, 10, 15, 0.98);
+      flex-direction: column;
+      padding: 36px 20px;
+      gap: 22px;
+      transform: translateX(100%);
+      transition: transform 0.4s ease;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+      backdrop-filter: blur(20px);
+      z-index: 9999;
+      overflow-y: auto;
+    }
+    .nav-links.open {
+      transform: translateX(0);
+      opacity: 1;
+      visibility: visible;
+    }
+    .nav-links {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .nav-links a {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--white);
+      display: block;
+      padding: 12px 0;
+    }
+    .nav-links .nav-cta {
+      background: var(--coca-red);
+      color: #fff !important;
+      padding: 12px 24px;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 900;
+      font-size: 1rem;
+      box-shadow: 0 0 20px rgba(244,0,9,0.4);
+    }
+
+    @media (max-width: 900px) {
+      .nav-links {
+        position: fixed;
+        inset: 64px 0 0 0;
+        background: rgba(10, 10, 15, 0.98);
+        flex-direction: column;
+        padding: 36px 20px;
+        gap: 22px;
+        transform: translateX(100%);
+        transition: transform 0.4s ease;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        backdrop-filter: blur(20px);
+        z-index: 9999;
+        overflow-y: auto;
+      }
+      .nav-links.open { transform: translateX(0); }
+      .nav-toggle { display: flex; }
+      .footer-grid { grid-template-columns: 1fr; gap: 26px; text-align: center; }
+      .footer-brand { align-items: center; }
+      .footer-contact { text-align: center; }
+      .footer-bottom { flex-direction: column; gap: 10px; text-align: center; }
+      .steps-grid { grid-template-columns: 1fr; }
+      .models-grid { grid-template-columns: 1fr; }
+      .conditions-grid { grid-template-columns: 1fr; }
+      .faq-grid { grid-template-columns: 1fr; }
+    }
     .hero::before {
       content: ''; position: absolute; top: -30%; left: -30%;
       width: 160%; height: 160%;
