@@ -1,0 +1,15 @@
+{
+  "name": "geladeira-coca-admin",
+  "version": "1.0.0",
+  "description": "Painel admin + API para geladeiras Coca-Cola em comodato",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "build": "echo 'Build OK'"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.0"
+  }
+}
