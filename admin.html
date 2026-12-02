@@ -17,6 +17,7 @@
       --gray: #6C757D;
       --radius: 20px;
       --shadow: 0 20px 40px rgba(0,0,0,0.45);
+      --ok: #00ff88;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; overflow-x: hidden; }
@@ -70,12 +71,14 @@
       transition: all 0.3s ease; display: inline-flex; align-items: center;
       justify-content: center; gap: 8px;
     }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+
     .btn-primary { background: var(--coca-red); color: #fff; box-shadow: 0 0 25px rgba(244,0,9,0.35); }
-    .btn-primary:hover { background: var(--coca-red-dark); transform: translateY(-1px); box-shadow: 0 0 35px rgba(244,0,9,0.55); }
+    .btn-primary:hover:not(:disabled) { background: var(--coca-red-dark); transform: translateY(-1px); box-shadow: 0 0 35px rgba(244,0,9,0.55); }
     .btn-secondary { background: transparent; color: var(--text); border: 1px solid rgba(255,255,255,0.08); margin-top: 12px; }
-    .btn-secondary:hover { background: rgba(255,255,255,0.05); }
+    .btn-secondary:hover:not(:disabled) { background: rgba(255,255,255,0.05); }
     .btn-outline { background: transparent; color: var(--coca-red); border: 1px solid var(--coca-red); }
-    .btn-outline:hover { background: var(--coca-red); color: #fff; }
+    .btn-outline:hover:not(:disabled) { background: var(--coca-red); color: #fff; }
     .btn-sm { padding: 10px 18px; font-size: 0.85rem; }
 
     /* Número atual */
@@ -94,6 +97,13 @@
       font-size: 1.75rem; font-weight: 900; color: var(--text); letter-spacing: -0.5px;
       font-variant-numeric: tabular-nums;
     }
+    .numero-atual .sem {
+      font-size: 1.25rem; color: var(--gray); font-variant-numeric: tabular-nums;
+    }
+
+    /* Botoes linha */
+    .botoes { display: flex; gap: 10px; margin-top: 16px; }
+    .botoes .btn { flex: 1; }
 
     /* Toast */
     .toast {
@@ -101,14 +111,18 @@
       padding: 12px 20px; border-radius: 10px;
       color: #fff; font-weight: 800; font-size: 0.9rem;
       display: none; z-index: 10000; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      animation: slideIn 0.3s ease;
     }
-    .toast.success { background: var(--coca-red); color: #fff; }
-    .toast.error { background: #ef4444; color: #fff; }
+    @keyframes slideIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .toast.salvando { background: rgba(244,0,9,0.9); color: #fff; }
+    .toast.sucesso { background: var(--ok); color: #000; }
+    .toast.erro { background: #ef4444; color: #fff; }
 
-    /* Utilitários */
+    /* Utilitarios */
     .hidden { display: none !important; }
     .text-center { text-align: center; }
     .muted { color: var(--gray); font-size: 0.85rem; }
+    .btn-group { display: flex; gap: 8px; margin-top: 12px; }
   </style>
 </head>
 <body>
@@ -126,7 +140,7 @@
           </header>
           <h2>Acesso ao Painel</h2>
           <p style="color: var(--gray); margin-bottom: 24px;">Informe a senha de administrador</p>
-          <div id="msg-erro" style="margin-bottom: 16px; padding: 10px 14px; background: rgba(255,59,59,0.1); border: 1px solid rgba(255,59,59,0.3); border-radius: 8px; color: #ff7676; font-size: 0.85rem; font-weight: 700; display: none;"></div>
+          <div id="msg-erro-login" style="margin-bottom: 16px; padding: 10px 14px; background: rgba(255,59,59,0.1); border: 1px solid rgba(255,59,59,0.3); border-radius: 8px; color: #ff7676; font-size: 0.85rem; font-weight: 700; display: none;"></div>
           <div class="form-group">
             <label>Senha</label>
             <input type="password" id="senha" placeholder="••••••••" autocomplete="current-password">
@@ -151,25 +165,29 @@
         <div class="card-body">
           <div class="numero-atual">
             <span class="label">Número do WhatsApp</span>
-            <div id="numero-exibicao" class="valor">Carregando…</div>
+            <div id="numero-exibicao" class="valor">—</div>
           </div>
         </div>
       </div>
 
-      <!-- Card de edição/adicionar -->
+      <!-- Card de edicao -->
       <div class="card">
         <div class="card-body">
-          <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 16px; color: var(--text);">
-            <span id="btn-texto">Adicionar Número</span>
-          </h3>
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom: 16px;">
+            <h3 id="btn-texto" style="font-size: 1rem; font-weight: 800; color: var(--text);">Adicionar Número</h3>
+            <span id="badge-estado" style="font-size: 0.7rem; font-weight: 900; padding: 4px 10px; border-radius: 6px; background: rgba(244,0,9,0.15); color: var(--coca-red); text-transform: uppercase; letter-spacing: 0.5px;">Novo cadastro</span>
+          </div>
           <form id="form-whatsapp">
             <div class="form-group">
               <label>Número com DDD (apenas dígitos)</label>
-              <input type="tel" id="numero" placeholder="Ex: 5511999999999" maxlength="15">
+              <input type="tel" id="numero" placeholder="Ex: 5511999999999" maxlength="15" autocomplete="off">
             </div>
             <button type="submit" id="btn-acao" class="btn btn-primary">Adicionar</button>
-            <button type="button" id="btn-editar" class="btn btn-outline" style="margin-top: 10px;">Editar Número</button>
           </form>
+          <div class="btn-group">
+            <button type="button" id="btn-editar" class="btn btn-outline btn-sm" style="display:none;">Editar Número</button>
+            <button type="button" id="btn-apagar" class="btn btn-outline btn-sm" style="display:none;">Apagar Número</button>
+          </div>
           <div id="msg-sucesso" class="success">✓ Número salvo com sucesso!</div>
           <div id="msg-erro" style="margin-top: 12px; padding: 10px 14px; background: rgba(255,59,59,0.1); border: 1px solid rgba(255,59,59,0.3); border-radius: 8px; color: #ff7676; font-size: 0.85rem; font-weight: 700; display: none;"></div>
         </div>
@@ -193,29 +211,22 @@
     const btnLogin = document.getElementById('btn-login');
     const btnSair = document.getElementById('btn-sair');
     const senhaInput = document.getElementById('senha');
-    const msgErro = document.getElementById('msg-erro');
+    const msgErroLogin = document.getElementById('msg-erro-login');
 
     const form = document.getElementById('form-whatsapp');
     const numeroInput = document.getElementById('numero');
     const numeroExibicao = document.getElementById('numero-exibicao');
     const btnAcao = document.getElementById('btn-acao');
     const btnTexto = document.getElementById('btn-texto');
+    const badgeEstado = document.getElementById('badge-estado');
     const btnEditar = document.getElementById('btn-editar');
+    const btnApagar = document.getElementById('btn-apagar');
     const sucesso = document.getElementById('msg-sucesso');
     const erroForm = document.getElementById('msg-erro');
 
-    // Estado
-    let modoEdicao = false;
+    let salvando = false;
 
-    // Utilitários
-    function toast(msg, tipo = 'success') {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.className = 'toast ' + tipo;
-      el.style.display = 'block';
-      setTimeout(() => { el.style.display = 'none'; }, 2500);
-    }
-
+    // Utilitarios
     function estaLogado() {
       return localStorage.getItem(TOKEN_KEY) === '1';
     }
@@ -236,18 +247,48 @@
       if (salvo) {
         numeroExibicao.textContent = salvo;
         numeroInput.value = salvo;
-        modoEdicao = true;
         btnTexto.textContent = 'Editar Número';
         btnAcao.textContent = 'Salvar';
         btnEditar.style.display = 'inline-flex';
+        btnApagar.style.display = 'inline-flex';
+        badgeEstado.textContent = 'Já cadastrado';
+        badgeEstado.style.background = 'rgba(0,255,136,0.15)';
+        badgeEstado.style.color = '#00ff88';
       } else {
         numeroExibicao.textContent = 'Não cadastrado';
         numeroInput.value = '';
-        modoEdicao = false;
         btnTexto.textContent = 'Adicionar Número';
         btnAcao.textContent = 'Adicionar';
         btnEditar.style.display = 'none';
+        btnApagar.style.display = 'none';
+        badgeEstado.textContent = 'Nenhum cadastrado';
+        badgeEstado.style.background = 'rgba(244,0,9,0.15)';
+        badgeEstado.style.color = var(--coca-red);
       }
+    }
+
+    function setEstadoSalvando(ativo) {
+      salvando = ativo;
+      btnAcao.disabled = ativo;
+      btnEditar.disabled = ativo;
+      btnApagar.disabled = ativo;
+      numeroInput.disabled = ativo;
+
+      if (ativo) {
+        btnAcao.innerHTML = '<span style="display:inline-block; animation: girar 0.8s linear infinite;"></span> Salvando...';
+        btnAcao.style.opacity = '0.85';
+      } else {
+        btnAcao.innerHTML = btnTexto.textContent.includes('Editar') ? 'Salvar' : 'Adicionar';
+        btnAcao.style.opacity = '1';
+      }
+    }
+
+    function toast(msg, tipo = 'sucesso') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast ' + tipo;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 2500);
     }
 
     // Login
@@ -255,11 +296,11 @@
       const senha = senhaInput.value;
       if (senha === SENHA) {
         localStorage.setItem(TOKEN_KEY, '1');
-        msgErro.style.display = 'none';
+        msgErroLogin.style.display = 'none';
         senhaInput.value = '';
         mostrarAdmin();
       } else {
-        msgErro.style.display = 'block';
+        msgErroLogin.style.display = 'block';
         senhaInput.value = '';
         senhaInput.focus();
       }
@@ -272,28 +313,45 @@
       mostrarLogin();
     });
 
-    // Botão Editar / Cancelar
+    // Botao Editar / Apagar / Cancelar
     btnEditar.addEventListener('click', () => {
-      if (modoEdicao) {
-        modoEdicao = false;
-        btnTexto.textContent = 'Adicionar Número';
-        btnAcao.textContent = 'Adicionar';
-        btnEditar.textContent = 'Editar Número';
-        numeroInput.value = '';
-        erroForm.style.display = 'none';
+      if (btnEditar.textContent === 'Cancelar') {
+        // volta ao estado de exibicao
+        const salvo = localStorage.getItem('whatsapp_numero');
+        numeroInput.value = salvo || '';
+        btnTexto.textContent = salvo ? 'Editar Número' : 'Adicionar Número';
+        btnAcao.textContent = salvo ? 'Salvar' : 'Adicionar';
+        btnEditar.textContent = salvo ? 'Editar Número' : 'Editar Número';
+        btnApagar.style.display = salvo ? 'inline-flex' : 'none';
         sucesso.style.display = 'none';
+        erroForm.style.display = 'none';
       } else {
-        modoEdicao = true;
+        // entra em modo edicao
         btnTexto.textContent = 'Editar Número';
         btnAcao.textContent = 'Salvar';
         btnEditar.textContent = 'Cancelar';
-        numeroInput.value = localStorage.getItem('whatsapp_numero') || '';
+        btnApagar.style.display = 'inline-flex';
         numeroInput.focus();
       }
     });
 
+    // Apagar número
+    btnApagar.addEventListener('click', () => {
+      if (!confirm('Apagar este número do WhatsApp?')) return;
+      localStorage.removeItem('whatsapp_numero');
+      numeroExibicao.textContent = 'Não cadastrado';
+      numeroInput.value = '';
+      btnTexto.textContent = 'Adicionar Número';
+      btnAcao.textContent = 'Adicionar';
+      btnEditar.style.display = 'none';
+      btnApagar.style.display = 'none';
+      sucesso.style.display = 'none';
+      erroForm.style.display = 'none';
+      toast('Número apagado!');
+    });
+
     // Salvar número
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const valor = numeroInput.value.replace(/\D/g, '');
       if (!valor) {
@@ -301,17 +359,18 @@
         erroForm.style.display = 'block';
         return;
       }
+
+      setEstadoSalvando(true);
+      sucesso.style.display = 'none';
+      erroForm.style.display = 'none';
+
+      // simula salvamento de 4 segundos
+      await new Promise(r => setTimeout(r, 4000));
+
       localStorage.setItem('whatsapp_numero', valor);
       numeroExibicao.textContent = valor;
-      numeroInput.value = valor;
-      modoEdicao = false;
-      btnTexto.textContent = 'Adicionar Número';
-      btnAcao.textContent = 'Adicionar';
-      btnEditar.textContent = 'Editar Número';
-      btnEditar.style.display = 'inline-flex';
+      setEstadoSalvando(false);
       sucesso.style.display = 'block';
-      erroForm.style.display = 'none';
-      setTimeout(() => { sucesso.style.display = 'none'; }, 2000);
       toast('Número salvo com sucesso!');
     });
 
