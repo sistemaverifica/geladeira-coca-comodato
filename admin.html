@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Geladeira Coca-Cola</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --coca-red: #F40009;
+      --coca-red-dark: #D90000;
+      --bg: #0a0a0f;
+      --card: #121219;
+      --white: #fff;
+      --gray: #6C757D;
+      --success: #00ff88;
+      --radius: 16px;
+      --shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--white); }
+    .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+    h1 { font-size: 1.5rem; font-weight: 900; background: linear-gradient(135deg, #fff 0%, var(--coca-red) 50%, #fff 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .btn { padding: 12px 24px; border-radius: 10px; font-weight: 800; cursor: pointer; border: none; transition: 0.3s; font-family: inherit; }
+    .btn-primary { background: var(--coca-red); color: #fff; box-shadow: 0 0 20px rgba(244,0,9,0.4); }
+    .btn-primary:hover { background: var(--coca-red-dark); transform: translateY(-1px); }
+    .btn-danger { background: #ef4444; color: #fff; }
+    .btn-danger:hover { background: #dc2626; }
+    .btn-sm { padding: 8px 16px; font-size: 0.85rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px; }
+    .card { background: var(--card); border: 1px solid rgba(255,255,255,0.06); border-radius: var(--radius); overflow: hidden; transition: 0.3s; }
+    .card:hover { border-color: var(--coca-red); transform: translateY(-4px); }
+    .img-wrap { width: 100%; height: 220px; background: #000; overflow: hidden; position: relative; }
+    .img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .badge { position: absolute; top: 12px; left: 12px; background: var(--coca-red); color: #fff; font-size: 0.75rem; font-weight: 900; padding: 4px 10px; border-radius: 6px; text-transform: uppercase; }
+    .info { padding: 20px; }
+    .info h3 { font-size: 1.15rem; font-weight: 900; margin-bottom: 6px; color: var(--white); }
+    .info p { color: var(--gray); font-size: 0.9rem; margin-bottom: 12px; }
+    .meta { font-size: 0.8rem; color: var(--gray); margin-bottom: 14px; }
+    .actions { display: flex; gap: 8px; }
+    .actions .btn { flex: 1; font-size: 0.8rem; padding: 8px 12px; }
+    .form-card { background: var(--card); border: 1px solid rgba(255,255,255,0.06); border-radius: var(--radius); padding: 28px; margin-bottom: 32px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 800; color: var(--gray); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; }
+    .form-group input, .form-group textarea { width: 100%; padding: 12px; background: #0a0a0f; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; color: var(--white); font-family: inherit; }
+    .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--coca-red); }
+    .switch { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+    .switch input { width: 20px; height: 20px; }
+    .empty { text-align: center; padding: 60px 20px; color: var(--gray); }
+    .empty .btn { margin-top: 16px; }
+    .preview { margin-top: 10px; width: 100%; max-width: 200px; height: 100px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); display: none; }
+    .toast { position: fixed; bottom: 24px; right: 24px; padding: 12px 20px; border-radius: 10px; color: #fff; font-weight: 800; display: none; }
+    .toast.success { background: var(--success); color: #000; }
+    .toast.error { background: #ef4444; }
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .login-card { background: var(--card); border: 1px solid rgba(255,255,255,0.06); border-radius: var(--radius-lg); padding: 40px; width: 100%; max-width: 400px; }
+    .login-card h2 { text-align: center; margin-bottom: 24px; font-weight: 900; font-size: 1.5rem; }
+    .login-card .form-group { margin-bottom: 20px; }
+    .nav { display: flex; gap: 20px; margin-bottom: 24px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 16px; }
+    .nav a { color: var(--gray); text-decoration: none; font-weight: 700; font-size: 0.9rem; }
+    .nav a.active { color: var(--coca-red); }
+    .section { display: none; }
+    .section.active { display: block; }
+    .loading { opacity: 0.6; pointer-events: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Login -->
+  <div id="login-view" class="login-wrap">
+    <div class="login-card">
+      <h2>Admin</h2>
+      <form id="login-form">
+        <div class="form-group">
+          <label>Usuário</label>
+          <input type="text" id="login-user" placeholder="admin" required>
+        </div>
+        <div class="form-group">
+          <label>Senha</label>
+          <input type="password" id="login-pass" placeholder="admin123" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Entrar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- App -->
+  <div id="app-view" style="display:none;">
+    <nav class="nav">
+      <a href="#" class="active" onclick="showSection('list')">Geladeiras</a>
+      <a href="#" onclick="showSection('cadastro')">Cadastrar</a>
+      <a href="#" onclick="logout()">Sair</a>
+    </nav>
+
+    <div class="section active" id="list-section">
+      <header>
+        <h1>Geladeiras cadastradas</h1>
+        <button class="btn btn-primary" onclick="showSection('cadastro')">+ Nova geladeira</button>
+      </header>
+      <div id="geladeiras-list" class="grid"></div>
+    </div>
+
+    <div class="section" id="cadastro-section">
+      <header><h1>Cadastrar geladeira</h1></header>
+      <div class="form-card">
+        <form id="cadastro-form">
+          <div class="form-group">
+            <label>Nome do modelo</label>
+            <input type="text" id="cad-nome" placeholder="Ex: Vertical 2 Portas" required>
+          </div>
+          <div class="form-group">
+            <label>Descrição</label>
+            <textarea id="cad-descricao" rows="3" placeholder="Descreva o modelo..." required></textarea>
+          </div>
+          <div class="form-group">
+            <label>Preço / compromisso mensal</label>
+            <input type="text" id="cad-preco" placeholder="Ex: R$ 300/mês" required>
+          </div>
+          <div class="form-group">
+            <label>WhatsApp</label>
+            <input type="text" id="cad-whatsapp" placeholder="5511999999999" required>
+          </div>
+          <div class="form-group">
+            <label>URL da imagem</label>
+            <input type="text" id="cad-imagem" placeholder="/assets/vertical-2-portas.jpg" required>
+            <input type="file" id="cad-imagem-file" accept="image/*">
+            <img id="cad-preview" class="preview">
+          </div>
+          <div class="switch">
+            <input type="checkbox" id="cad-ativo" checked>
+            <label for="cad-ativo">Ativo</label>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:12px">Salvar geladeira</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast error" id="toast-error"></div>
+  <div class="toast success" id="toast-success"></div>
+
+  <script>
+    const API = '/api';
+    let token = localStorage.getItem('token');
+
+    // Toast
+    function toast(id, msg, ms = 3000) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => el.style.display = 'none', ms);
+    }
+
+    function showSection(name) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById(name + '-section').classList.add('active');
+      document.querySelectorAll('.nav a').forEach(a => a.classList.remove('active'));
+      event && event.target.classList.add('active');
+      if (name === 'list') loadList();
+    }
+
+    // Login
+    document.getElementById('login-form').onsubmit = async (e) => {
+      e.preventDefault();
+      const user = document.getElementById('login-user').value;
+      const pass = document.getElementById('login-pass').value;
+      const r = await fetch(API + '/auth/login', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({usuario: user, senha: pass}) });
+      if (r.ok) {
+        const d = await r.json();
+        token = d.token;
+        localStorage.setItem('token', token);
+        document.getElementById('login-view').style.display = 'none';
+        document.getElementById('app-view').style.display = 'block';
+        loadList();
+      } else {
+        toast('toast-error', 'Usuário ou senha inválidos');
+      }
+    };
+
+    function logout() {
+      token = null;
+      localStorage.removeItem('token');
+      location.reload();
+    }
+
+    // List
+    async function loadList() {
+      const r = await fetch(API + '/admin/geladeiras', { headers: { Authorization: 'Bearer ' + token } });
+      if (!r.ok) { logout(); return; }
+      const data = await r.json();
+      const el = document.getElementById('geladeiras-list');
+      el.innerHTML = '';
+      data.forEach(g => {
+        el.innerHTML += `
+          <div class="card">
+            <div class="img-wrap">
+              <img src="${g.imagem || '/assets/geladeira-hero.jpg'}" alt="${g.nome}">
+              <span class="badge">${g.ativo ? 'Ativo' : 'Inativo'}</span>
+            </div>
+            <div class="info">
+              <div class="meta">ID ${g.id} · ${g.whatsapp || '—'}</div>
+              <h3>${g.nome}</h3>
+              <p>${g.descricao}</p>
+              <div class="meta">Preço: ${g.preco || '—'}</div>
+              <div class="actions">
+                <button class="btn btn-primary btn-sm" onclick="editGeladeira(${g.id}, '${g.nome}', '${g.descricao}', '${g.preco}', '${g.whatsapp}', '${g.imagem}', ${g.ativo})">Editar</button>
+                <button class="btn btn-danger btn-sm" onclick="excluir(${g.id})">Excluir</button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    // Cadastro
+    document.getElementById('cad-imagem-file').onchange = (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const url = URL.createObjectURL(f);
+      document.getElementById('cad-preview').src = url;
+      document.getElementById('cad-preview').style.display = 'block';
+    };
+
+    document.getElementById('cadastro-form').onsubmit = async (e) => {
+      e.preventDefault();
+      const body = {
+        nome: document.getElementById('cad-nome').value,
+        descricao: document.getElementById('cad-descricao').value,
+        preco: document.getElementById('cad-preco').value,
+        whatsapp: document.getElementById('cad-whatsapp').value,
+        imagem: document.getElementById('cad-imagem').value,
+        ativo: document.getElementById('cad-ativo').checked ? 1 : 0
+      };
+      const r = await fetch(API + '/admin/geladeiras', {
+        method: 'POST', headers: {'Content-Type':'application/json', Authorization: 'Bearer ' + token}, body: JSON.stringify(body)
+      });
+      if (r.ok) {
+        toast('toast-success', 'Geladeira cadastrada!');
+        document.getElementById('cadastro-form').reset();
+        document.getElementById('cad-preview').style.display = 'none';
+        showSection('list');
+      } else {
+        toast('toast-error', 'Erro ao cadastrar');
+      }
+    };
+
+    // Editar
+    window.editGeladeira = async (id, nome, descricao, preco, whatsapp, imagem, ativo) => {
+      document.getElementById('cad-nome').value = nome;
+      document.getElementById('cad-descricao').value = descricao;
+      document.getElementById('cad-preco').value = preco;
+      document.getElementById('cad-whatsapp').value = whatsapp;
+      document.getElementById('cad-imagem').value = imagem;
+      document.getElementById('cad-ativo').checked = ativo === 1;
+      showSection('cadastro');
+      // Re-submit com PUT (simples: altera o formulário para update)
+      const form = document.getElementById('cadastro-form');
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        const body = {
+          nome: document.getElementById('cad-nome').value,
+          descricao: document.getElementById('cad-descricao').value,
+          preco: document.getElementById('cad-preco').value,
+          whatsapp: document.getElementById('cad-whatsapp').value,
+          imagem: document.getElementById('cad-imagem').value,
+          ativo: document.getElementById('cad-ativo').checked ? 1 : 0
+        };
+        const r = await fetch(API + '/admin/geladeiras/' + id, {
+          method: 'PUT', headers: {'Content-Type':'application/json', Authorization: 'Bearer ' + token}, body: JSON.stringify(body)
+        });
+        if (r.ok) {
+          toast('toast-success', 'Atualizado!');
+          form.onsubmit = null;
+          showSection('list');
+        } else {
+          toast('toast-error', 'Erro ao atualizar');
+        }
+      };
+    };
+
+    // Excluir
+    window.excluir = async (id) => {
+      if (!confirm('Excluir esta geladeira?')) return;
+      const r = await fetch(API + '/admin/geladeiras/' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } });
+      if (r.ok) { toast('toast-success', 'Excluído!'); loadList(); }
+      else toast('toast-error', 'Erro ao excluir');
+    };
+
+    // Verifica sessão
+    if (token) {
+      document.getElementById('login-view').style.display = 'none';
+      document.getElementById('app-view').style.display = 'block';
+      loadList();
+    }
+  </script>
+</body>
+</html>

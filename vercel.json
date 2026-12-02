@@ -2,13 +2,20 @@
   "outputDirectory": ".",
   "framework": null,
   "buildCommand": "npm run build",
-  "devCommand": null,
+  "devCommand": "node server.js",
   "installCommand": "npm install",
   "routes": [
+    { "src": "/api/(.*)", "dest": "/api/index.js" },
+    { "src": "/admin", "dest": "/admin.html" },
     { "src": "/assets_cocacola_logo.png", "headers": { "cache-control": "public, max-age=31536000, immutable" } },
     { "src": "/geladeira-hero.jpg", "headers": { "cache-control": "public, max-age=31536000, immutable" } },
     { "src": "/vertical-1-porta.jpg", "headers": { "cache-control": "public, max-age=31536000, immutable" } },
     { "src": "/vertical-2-portas.jpg", "headers": { "cache-control": "public, max-age=31536000, immutable" } },
+    { "src": "/vertical-3-portas.jpg", "headers": { "cache-control": "public, max-age=31536000, immutable" } },
+    { "src": "/compacta.jpg", "headers": { "cache-control": "public, max-age=31536000, immutable" } },
+    { "src": "/compacta-balcao.jpg", "headers": { "cache-control": "public, max-age=31536000, immutable" } },
+    { "src": "/balcao-aberto.jpg", "headers": { "cache-control": "public, max-age=31536000, immutable" } },
+    { "src": "/interior.jpg", "headers": { "cache-control": "public, max-age=31536000, immutable" } },
     { "src": "/(.*)", "dest": "/index.html" }
   ]
 }

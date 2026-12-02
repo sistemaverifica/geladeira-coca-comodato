@@ -1,9 +1,18 @@
 {
-  "name": "geladeira-coca-comodato",
+  "name": "geladeira-coca-admin",
   "version": "1.0.0",
-  "description": "Site institucional - Geladeira Coca-Cola em Comodato",
-  "private": true,
+  "description": "Painel admin + API para geladeiras Coca-Cola em comodato",
+  "main": "server.js",
   "scripts": {
-    "build": "node -e \"const fs=require('fs');const f='index.html';if(!fs.existsSync(f)){console.error('ERRO: index.html não encontrado');process.exit(1)}console.log('Build OK: site estático válido')\""
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "jsonwebtoken": "^9.0.0",
+    "multer": "^1.4.5-lts.2",
+    "sqlite3": "^5.1.6"
   }
 }
