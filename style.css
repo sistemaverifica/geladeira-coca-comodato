@@ -130,7 +130,7 @@ img { max-width: 100%; display: block; }
 
 /* Hero */
 .hero {
-  position: relative; padding: 140px 0 90px; overflow: hidden;
+  position: relative; padding: 200px 0 90px; overflow: hidden;
 }
 
 .hero::before {
