@@ -311,7 +311,7 @@
 
     // Botão Editar Número -> abre card de edição com o número atual
     btnEditarNumero.addEventListener('click', () => {
-      const salvo = localStorage.getItem('whatsapp_numero') || '';
+      const salvo = localStorage.getItem('whatsapp_numero') || '16995506014';
       numeroInput.value = salvo;
       btnAcao.textContent = 'Salvar';
       cardNumeroSalvo.style.display = 'none';
@@ -332,7 +332,7 @@
 
     // Botão Cancelar edição
     btnCancelarEdicao.addEventListener('click', () => {
-      const salvo = localStorage.getItem('whatsapp_numero') || '';
+      const salvo = localStorage.getItem('whatsapp_numero') || '16995506014';
       numeroInput.value = salvo || '';
       btnAcao.textContent = salvo ? 'Salvar' : 'Adicionar';
       cardNumeroSalvo.style.display = salvo ? 'block' : 'none';
