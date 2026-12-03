@@ -17,6 +17,7 @@
       --radius: 20px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; overflow-x: hidden; }
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
       background: var(--bg);
@@ -41,14 +42,26 @@
     .btn-primary:hover { background: var(--coca-red-dark); transform: translateY(-1px); }
     .btn-secondary { background: transparent; color: var(--text); border: 1px solid rgba(255,255,255,0.08); margin-top: 12px; }
     .btn-secondary:hover { background: rgba(255,255,255,0.05); }
-    .msg { margin-top: 12px; padding: 10px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; display: none; }
-    .msg-erro { background: rgba(255,59,59,0.1); border: 1px solid rgba(255,59,59,0.3); color: #ff7676; }
-    .msg-ok { background: rgba(0,255,136,0.1); border: 1px solid rgba(0,255,136,0.3); color: #00ff88; }
+    .btn-outline { background: transparent; color: var(--coca-red); border: 1px solid var(--coca-red); }
+    .btn-outline:hover { background: var(--coca-red); color: #fff; }
+    .btn-sm { padding: 10px 18px; font-size: 0.85rem; }
+    .numero-atual { text-align: center; padding: 28px 20px; background: linear-gradient(135deg, rgba(244,0,9,0.15), rgba(244,0,9,0.05)); border: 1px solid rgba(244,0,9,0.25); border-radius: var(--radius); margin-bottom: 20px; }
+    .numero-atual .label { font-size: 0.8rem; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; color: var(--coca-red); display: block; margin-bottom: 10px; }
+    .numero-atual .valor { font-size: 1.75rem; font-weight: 900; color: var(--text); letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+    .toast { position: fixed; bottom: 24px; right: 24px; padding: 12px 20px; border-radius: 10px; color: #fff; font-weight: 800; font-size: 0.9rem; display: none; z-index: 10000; box-shadow: 0 10px 30px rgba(0,0,0,0.4); animation: slideIn 0.3s ease; }
+    @keyframes slideIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .toast.salvando { background: rgba(244,0,9,0.9); color: #fff; }
+    .toast.sucesso { background: var(--ok); color: #000; }
+    .toast.erro { background: #ef4444; color: #fff; }
+    .hidden { display: none !important; }
+    .text-center { text-align: center; }
+    .muted { color: var(--gray); font-size: 0.85rem; }
+    .btn-group { display: flex; gap: 8px; margin-top: 12px; }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="login-wrap">
+    <div id="login-view">
       <div class="login-card card">
         <header>
           <div class="brand">
@@ -57,14 +70,13 @@
           </div>
         </header>
         <h2>Acesso ao Painel</h2>
-        <p style="color: var(--gray); margin-bottom: 24px;">Informe a senha de administrador</p>
-        <div id="msg-erro" class="msg msg-erro">Senha incorreta. Tente novamente.</div>
+        <p style="color: var(--gray); font-size: 0.9rem; margin-bottom: 24px;">Informe a senha de administrador</p>
+        <div id="msg-erro-login" style="margin-bottom: 16px; padding: 10px 14px; background: rgba(255,59,59,0.1); border: 1px solid rgba(255,59,59,0.3); border-radius: 8px; color: #ff7676; font-size: 0.85rem; font-weight: 700; display: none;">Senha incorreta. Tente novamente.</div>
         <div class="form-group">
           <label>Senha</label>
           <input type="password" id="senha" placeholder="••••••••" autocomplete="current-password">
         </div>
         <button type="button" id="btn-login" class="btn btn-primary">Entrar no Painel</button>
-        <button type="button" id="btn-teste" class="btn btn-secondary" style="margin-top:12px;">Testar (senha: admin123)</button>
       </div>
     </div>
 
@@ -72,21 +84,27 @@
       <div class="login-card card">
         <header style="display:flex; align-items:center; justify-content:space-between; margin-bottom:24px;">
           <div class="brand"><img src="assets_cocacola_logo.png" alt="Coca-Cola"><span>Admin</span></div>
-          <button type="button" id="btn-sair" class="btn btn-secondary" style="width:auto; padding:8px 16px; font-size:0.9rem;">Sair</button>
+          <button type="button" id="btn-sair" class="btn btn-secondary btn-sm" style="width:auto; padding:8px 16px; font-size:0.9rem;">Sair</button>
         </header>
         <h2>Configurar WhatsApp</h2>
         <p style="color: var(--gray); font-size: 0.9rem; margin-bottom: 24px;">Informe o número que aparecerá nos botões "Quero minha geladeira"</p>
+        <div class="numero-atual">
+          <span class="label">Número do WhatsApp</span>
+          <div id="numero-exibicao" class="valor">—</div>
+        </div>
         <div class="form-group">
           <label>Número com DDD (apenas dígitos)</label>
-          <input type="tel" id="numero" placeholder="Ex: 5511999999999" maxlength="15">
+          <input type="tel" id="numero" placeholder="Ex: 5511999999999" maxlength="15" autocomplete="off">
         </div>
-        <button type="button" id="btn-salvar" class="btn btn-primary">Salvar número</button>
-        <div id="msg-ok" class="msg msg-ok" style="margin-top:16px;">✓ Número salvo com sucesso!</div>
-        <div id="msg-erro-form" class="msg msg-erro" style="margin-top:12px;">Informe um número válido.</div>
-        <a href="index.html" class="btn btn-secondary" style="margin-top:16px;">Voltar ao site</a>
+        <button type="button" id="btn-acao" class="btn btn-primary">Adicionar</button>
+        <div id="msg-sucesso" class="msg-ok" style="margin-top:16px; display:none;">✓ Número salvo com sucesso!</div>
+        <div id="msg-erro-form" class="msg-erro" style="margin-top:12px; display:none;">Informe um número válido.</div>
+        <a href="index.html" class="btn btn-secondary btn-sm" style="margin-top:16px; width:auto;">Voltar ao site</a>
       </div>
     </div>
   </div>
+
+  <div id="toast" class="toast"></div>
 
   <script>
     const SENHA = 'admin123';
@@ -97,14 +115,21 @@
     function mostrarAdmin() { document.getElementById('login-view').style.display = 'none'; document.getElementById('admin-view').style.display = 'block'; carregarNumero(); }
 
     function carregarNumero() {
-      const salvo = localStorage.getItem('whatsapp_numero') || '';
-      document.getElementById('numero').value = salvo;
+      const salvo = localStorage.getItem('whatsapp_numero');
+      if (salvo) {
+        document.getElementById('numero-exibicao').textContent = salvo;
+        document.getElementById('numero').value = salvo;
+        document.getElementById('btn-acao').textContent = 'Salvar';
+      } else {
+        document.getElementById('numero-exibicao').textContent = 'Não cadastrado';
+        document.getElementById('numero').value = '';
+        document.getElementById('btn-acao').textContent = 'Adicionar';
+      }
     }
 
-    // Login
     document.getElementById('btn-login').addEventListener('click', function() {
       const senha = document.getElementById('senha').value;
-      const msg = document.getElementById('msg-erro');
+      const msg = document.getElementById('msg-erro-login');
       if (senha === SENHA) {
         localStorage.setItem(TOKEN_KEY, '1');
         msg.style.display = 'none';
@@ -118,32 +143,27 @@
     });
     document.getElementById('senha').addEventListener('keypress', function(e){ if(e.key==='Enter') document.getElementById('btn-login').click(); });
 
-    // Teste rápido
-    document.getElementById('btn-teste').addEventListener('click', function(){
-      document.getElementById('senha').value = 'admin123';
-      document.getElementById('btn-login').click();
-    });
-
-    // Sair
     document.getElementById('btn-sair').addEventListener('click', function(){
       localStorage.removeItem(TOKEN_KEY);
       mostrarLogin();
     });
 
-    // Salvar WhatsApp
-    document.getElementById('btn-salvar').addEventListener('click', function(){
+    document.getElementById('btn-acao').addEventListener('click', function(){
       const valor = document.getElementById('numero').value.replace(/\D/g,'');
-      const msgOk = document.getElementById('msg-ok');
+      const msgOk = document.getElementById('msg-sucesso');
       const msgErro = document.getElementById('msg-erro-form');
       if(!valor){ msgErro.style.display='block'; msgOk.style.display='none'; return; }
       localStorage.setItem('whatsapp_numero', valor);
       msgErro.style.display='none';
       msgOk.style.display='block';
+      document.getElementById('numero-exibicao').textContent = valor;
+      document.getElementById('btn-acao').textContent = 'Salvar';
       setTimeout(()=>{ msgOk.style.display='none'; }, 2000);
     });
 
-    // Inicializar
-    if(estaLogado()) mostrarAdmin(); else mostrarLogin();
+    document.addEventListener('DOMContentLoaded', function() {
+      if(estaLogado()) mostrarAdmin(); else mostrarLogin();
+    });
   </script>
 </body>
 </html>
